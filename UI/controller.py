@@ -10,7 +10,7 @@ class Controller:
 
     def handle_grafo(self, e):
         """Callback per il pulsante 'Crea Grafo'."""
-        if getattr(self._model, "G", None) is None:
+        if getattr(self._model, "graph", None) is None:
             return
 
         try:
@@ -25,7 +25,7 @@ class Controller:
         self._model.build_weighted_graph(anno)
         self._view.lista_visualizzazione_1.controls.clear()
         self._view.lista_visualizzazione_1.controls.append(
-            ft.Text(f"Grafo calcolato: {self._model.G.number_of_nodes()} nodi, {self._model.G.number_of_edges()} archi")
+            ft.Text(f"Grafo calcolato: {self._model.graph.number_of_nodes()} nodi, {self._model.graph.number_of_edges()} archi")
         )
         min_p, max_p = self._model.get_edges_weight_min_max()
         if min_p is None:
@@ -36,7 +36,7 @@ class Controller:
 
     def handle_conta_archi(self, e):
         """Callback per il pulsante 'Conta Archi'."""
-        if getattr(self._model, "G", None) is None:
+        if getattr(self._model, "graph", None) is None:
             return
 
         try:
@@ -60,4 +60,7 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self, e):
+        pass
+
 
