@@ -65,20 +65,20 @@ class Model:
         path_nx, cost_nx = self.get_cammino_minimo_nx(soglia)
         path_rec, cost_rec = self.get_cammino_minimo_ricorsivo(soglia)
 
-        return path_rec, cost_rec
+        return path_rec, cost_rec   #(o return path_nx, cost_nx)
 
     def get_cammino_minimo_nx(self, soglia: float):
 
-        sub = nx.Graph()
+        sub = nx.Graph()    #creo nuovo grafo
         for u, v, d in self.graph.edges(data=True):
-            if d["weight"] > soglia:
+            if d["weight"] > soglia:        #con solo archi con peso > soglia
                 sub.add_edge(u, v, weight=d["weight"])
 
         best_path = []
         best_cost = float("inf")
 
 
-        for u, v in combinations(sub.nodes, 2):
+        for u, v in combinations(sub.nodes, 2): #posso usare combinations perche il grafo non è oreintato: u->v = v->u
             try:
                 for path in nx.shortest_simple_paths(sub, u, v, weight="weight"):
                     if len(path) >= 3:
@@ -108,7 +108,7 @@ class Model:
 
         if len(parziale) >= 3:
             self._best_cost = costo_corrente
-            self._best_path = list(parziale)
+            self._best_path = list(parziale)      #devo creare una copia perche il successivo parziale.pop() svuoterebbe anche best_path
             return
 
         ultimo = parziale[-1]
@@ -119,3 +119,5 @@ class Model:
                 self.ricorsione(parziale, costo_corrente + peso, soglia)
                 parziale.pop()
 
+        """guardo il vicino dell'ultimo nodo inserito, se arco ha peso>soglia e il vicino non è nel percorso
+        lo aggiungo, scendo in ricorsione e infine lo tolgo (pop()) per provare gli altri vicini"""
