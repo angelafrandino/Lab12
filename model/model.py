@@ -1,7 +1,6 @@
 import networkx as nx
 from database.dao import DAO
-from model.rotta import Rotta
-from model.magazzino import Magazzino
+from itertools import combinations
 
 class Model:
     def __init__(self):
@@ -60,4 +59,63 @@ class Model:
 
 # SECONDA PARTE
     """Implementare la parte di ricerca del cammino minimo"""
+
+    def get_cammino_minimo(self, soglia: float):
+        """testo sia Metodi NetworkX sia Algoritmo Ricorsivo """
+        path_nx, cost_nx = self.get_cammino_minimo_nx(soglia)
+        path_rec, cost_rec = self.get_cammino_minimo_ricorsivo(soglia)
+
+        return path_rec, cost_rec
+
+    def get_cammino_minimo_nx(self, soglia: float):
+
+        sub = nx.Graph()
+        for u, v, d in self.graph.edges(data=True):
+            if d["weight"] > soglia:
+                sub.add_edge(u, v, weight=d["weight"])
+
+        best_path = []
+        best_cost = float("inf")
+
+
+        for u, v in combinations(sub.nodes, 2):
+            try:
+                for path in nx.shortest_simple_paths(sub, u, v, weight="weight"):
+                    if len(path) >= 3:
+                        cost = nx.path_weight(sub, path, weight="weight")
+                        if cost < best_cost:
+                            best_cost = cost
+                            best_path = path
+                        break
+            except nx.NetworkXNoPath:
+                continue
+
+        return best_path, best_cost
+
+    def get_cammino_minimo_ricorsivo(self, soglia: float):
+        self._best_path = []
+        self._best_cost = float("inf")
+
+        for nodo in self.graph.nodes:
+            self.ricorsione([nodo], 0.0, soglia)
+
+        return self._best_path, self._best_cost
+
+    def ricorsione(self, parziale, costo_corrente, soglia):
+
+        if costo_corrente >= self._best_cost:
+            return
+
+        if len(parziale) >= 3:
+            self._best_cost = costo_corrente
+            self._best_path = list(parziale)
+            return
+
+        ultimo = parziale[-1]
+        for vicino in self.graph.neighbors(ultimo):
+            peso = self.graph[ultimo][vicino]["weight"]
+            if peso > soglia and vicino not in parziale:
+                parziale.append(vicino)
+                self.ricorsione(parziale, costo_corrente + peso, soglia)
+                parziale.pop()
 
